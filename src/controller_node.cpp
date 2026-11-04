@@ -18,6 +18,7 @@ angular_max_vel(get_parameter("angular_max.vel").as_double())
     publisher_vel = this->create_publisher<geometry_msgs::msg::Twist>("cmd_vel", _qos);
     publisher_restart = this->create_publisher<std_msgs::msg::Empty>("restart", _qos);
     publisher_flag = this->create_publisher<std_msgs::msg::Empty>("flag", _qos);
+    publisher_cross = this->create_publisher<std_msgs::msg::Empty>("cross", _qos);
     publisher_autonomous = this->create_publisher<std_msgs::msg::Bool>("autonomous", _qos);
 
     RCLCPP_INFO(this->get_logger(), "Controller node started.");
@@ -33,7 +34,9 @@ void Controller::_subscriber_callback_joy(const sensor_msgs::msg::Joy::SharedPtr
 
     if(upedge_buttons(msg->buttons[static_cast<int>(Buttons::A)])){
         publisher_flag->publish(*std::make_shared<std_msgs::msg::Empty>());
-        RCLCPP_INFO(this->get_logger(), "フラグ送信");
+        // 横断歩道: NavVLA が停止中なら /cross で渡り始める
+        publisher_cross->publish(*std::make_shared<std_msgs::msg::Empty>());
+        RCLCPP_INFO(this->get_logger(), "フラグ送信 / 横断歩道 cross 送信");
     }
 
     if(upedge_options(msg->buttons[static_cast<int>(Buttons::START)])){
