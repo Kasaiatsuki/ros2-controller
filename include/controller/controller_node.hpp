@@ -54,6 +54,7 @@ private:
     rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_flag;
     rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_cross;
     rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr publisher_autonomous;
+    rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_toponav_reset;
 
     rclcpp::QoS _qos = rclcpp::QoS(10);
 
@@ -65,6 +66,7 @@ private:
     UpEdge upedge_share;
     UpEdge upedge_buttons;
     UpEdge upedge_options;
+    UpEdge upedge_toponav_reset;
 
     enum class Axes{
         L_x,

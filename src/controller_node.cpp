@@ -20,6 +20,7 @@ angular_max_vel(get_parameter("angular_max.vel").as_double())
     publisher_flag = this->create_publisher<std_msgs::msg::Empty>("flag", _qos);
     publisher_cross = this->create_publisher<std_msgs::msg::Empty>("cross", _qos);
     publisher_autonomous = this->create_publisher<std_msgs::msg::Bool>("autonomous", _qos);
+    publisher_toponav_reset = this->create_publisher<std_msgs::msg::Empty>("toponav_reset", _qos);
 
     RCLCPP_INFO(this->get_logger(), "Controller node started.");
 }
@@ -37,6 +38,12 @@ void Controller::_subscriber_callback_joy(const sensor_msgs::msg::Joy::SharedPtr
         // 横断歩道: NavVLA が停止中なら /cross で渡り始める
         publisher_cross->publish(*std::make_shared<std_msgs::msg::Empty>());
         RCLCPP_INFO(this->get_logger(), "フラグ送信 / 横断歩道 cross 送信");
+    }
+
+    // buttons[3]: NavVLA のトポマップの位置推定をその場でやり直す
+    if(upedge_toponav_reset(msg->buttons[static_cast<int>(Buttons::Y)])){
+        publisher_toponav_reset->publish(*std::make_shared<std_msgs::msg::Empty>());
+        RCLCPP_INFO(this->get_logger(), "位置推定やり直し toponav_reset 送信");
     }
 
     if(upedge_options(msg->buttons[static_cast<int>(Buttons::START)])){
